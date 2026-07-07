@@ -1,83 +1,68 @@
 # OS-Simulator 🖥️⚙️
 
-A complete Operating System and Computer Architecture simulator written in pure C. This project simulates the fundamental interaction between hardware components (CPU, MMU, Main Memory, Buses) and an Operating System managing processes, memory allocation, and hardware interrupts.
+A robust, low-level **Hardware and Operating System Simulator** written in pure C. 
+
+This project simulates the complete lifecycle of a computer system, mapping the intricate hardware-software boundary. It features a fully operational simulated CPU (Fetch-Decode-Execute cycle), physical buses, a Memory Management Unit (MMU), and a custom OS Kernel managing real-time processes, priority scheduling, and hardware interrupts.
 
 ## 🚀 Key Features
 
-### Hardware Simulation
-* **Processor (CPU):** Simulates the Fetch-Decode-Execute cycle. Includes a set of registers (PC, Accumulator, IR, MAR, MBR, PSW, Register A, Register B) and handles execution modes like User vs. Protected/Privileged mode.
-* **Memory Management Unit (MMU):** Handles logical to physical address translation using Base and Limit registers, and enforces memory protection.
-* **Main Memory:** Simulated as an array of memory cells accessed via simulated read/write operations.
-* **Buses:** Simulates Data, Address, and Control buses for communication between the CPU, MMU, and Main Memory.
-* **Interrupts & Exceptions:** Hardware-level support for clock interrupts, system calls (TRAP), and exceptions like invalid memory access or invalid instructions.
+### Hardware Architecture Simulation
+* **CPU Core Logic:** Simulates a real processor execution loop driven by registers (PC, Accumulator, IR, MAR, MBR, PSW) supporting both User and Protected execution modes.
+* **Memory Management Unit (MMU):** Handles logical-to-physical address translation via Base/Limit registers and raises hardware exceptions upon illegal memory access.
+* **System Buses & RAM:** Fully simulated Control, Address, and Data buses coordinating data transfer between the CPU and a structured Main Memory array.
+* **Hardware Interrupts:** Native handling of hardware-level clock interrupts, exceptions (invalid instructions/addresses), and software TRAPs.
 
-### Operating System Features
-* **Process Management:** Complete Process Control Block (PCB) implementation with state transitions: NEW, READY, EXECUTING, BLOCKED, and EXIT.
-* **Scheduling:** Features a Long-Term Scheduler (LTS) for process admission and memory allocation, alongside a Short-Term Scheduler (STS) for priority-based process execution.
-* **Memory Management:** Implements contiguous memory allocation utilizing a partition table mechanism and handles memory releasing upon process termination.
-* **System Calls:** Supports basic kernel-level operations including process sleeping management and system call handling routines.
-* **Clock & Wrapper Integration:** Employs wrapper functions to automatically trigger clock updates during instruction fetching and interrupt logic executions.
+### Operating System & Kernel Features
+* **Process Management:** Complete Process Control Block (PCB) implementation with live state transitions (NEW, READY, EXECUTING, BLOCKED, EXIT).
+* **Dual-Layer Scheduling:** * *Long-Term Scheduler (LTS):* Manages process admission and memory partition allocation.
+  * *Short-Term Scheduler (STS):* A priority-based dispatcher handling process preemption and context switching.
+* **Memory Allocation:** Implements a contiguous memory partition mechanism, dynamically tracking allocated blocks and freeing resources upon process termination.
+* **System Call Interface:** Kernel-level routine handlers managing hardware synchronization, sleep states, and process lifecycles.
 
-## 🛠️ Compilation and Setup
+## 💻 Technical Highlights
 
-This simulator is written in standard C and can be compiled easily using `gcc`.
+This simulator showcases advanced low-level programming practices and a deep understanding of systems engineering:
+
+* **Separation of Concerns:** Despite a flat file structure, the codebase strictly separates Hardware logic from Operating System kernel routines, making it highly readable.
+* **Incremental Development:** Built through a disciplined architecture progressing from basic instruction processing to advanced concurrent memory management.
+* **Pointer & Memory Rigor:** Developed in pure C, utilizing precise memory mapping (`memcpy`), bitwise operations for register status masks, and strict resource management.
+* **Hardware-Linked Tracking:** Employs precise execution wrappers (`Wrappers.c`) to automatically trigger clock updates during instruction fetches and interrupt routines, maintaining execution synchronicity.
+
+## 🛠️ Quick Start
+
+Compile the entire simulation environment using any standard C compiler (`gcc`):
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourusername/os-simulator.git
+git clone [https://github.com/alvesit0/os-simulator.git](https://github.com/alvesit0/os-simulator.git)
 cd os-simulator
 
-# Compile all the source files
+# Compile all source files in the root directory
 gcc *.c -o simulator
-```
 
-## 💻 Usage
-
-The simulator is executed from the command line, accepting configuration options followed by the target programs to execute and their respective arrival times.
-
-**Basic Syntax:**
-```bash
-./simulator [options] <program1> [arrivalTime] [<program2> [arrivalTime] ...]
-```
-
-### Examples
-
-**1. Run a single program immediately:**
-```bash
+# Run a simulation program (Example: running a script immediately)
 ./simulator my_program
 ```
 
-**2. Run multiple programs with specific arrival times:**
+### Advanced Usage Examples
 ```bash
+# Run multiple programs specifying custom arrival clock ticks
 ./simulator program_A 0 program_B 5 program_C 10
-```
 
-**3. Run with specific debug sections enabled:**
-```bash
+# Run with target debug subsystems enabled (e.g., hardware, interrupts, schedulers)
 ./simulator --debugSections=h,i,s my_program
 ```
 
-### Available Configuration Options
-Options must be placed *before* the program names and formatted as `--optionName=value`.
+## 📂 Architecture Overview
 
-* `--initialPID=int`: Sets the starting Process ID for the simulation.
-* `--endSimulationTime=int`: Forces the simulation to terminate at a specific clock tick.
-* `--debugSections=string`: Comma-separated list of execution sub-systems to track during debugging.
-* `--intervalBetweenInterrupts=int`: Configures the frequency of the hardware clock interrupts.
-* `--memConfigFile=string`: Specifies a custom memory partition configuration file to load.
+The project relies on a flat directory structure where files are logically grouped by their systemic domain:
 
-## 📂 Project Structure
-
-* `Simulator.c`: Main entry point, command-line option parsing, and system boot initialization.
-* `Processor.c` / `ProcessorBase.c`: CPU core logic, register definitions, instruction cycle loop, and interrupt management.
-* `OperatingSystem.c` / `OperatingSystemBase.c`: Core kernel logic including schedulers, PCB management, system calls, and partition configuration.
-* `MMU.c`: Memory Translation Unit logic, limit checks, and hardware exception raising.
-* `MainMemory.c`: RAM simulation array along with its internal MAR, MBR, and Control registers.
-* `Wrappers.c`: Linker wrappers designed to intercept the instruction cycle and keep the system clock updated.
-* `Messages.c`: Logger utility responsible for loading and formatting internal system debug messages.
-
-## 📝 License
-This project is open-source and available under the [MIT License](LICENSE).
+* **Core Engine:** * `Simulator.c`: Main entry point and boot initialization.
+  * `Wrappers.c`: Linker wrappers intercepting execution to sync the system clock.
+* **Hardware Simulation:** * `Processor.c` / `ProcessorBase.c`: CPU instruction cycles and register arrays.
+  * `MainMemory.c` & `MMU.c`: RAM buffers and memory boundary validation.
+* **Operating System Kernel:** * `OperatingSystem.c` / `OperatingSystemBase.c`: PCB structs, LTS/STS schedulers, partition tables, and interrupt vectors.
+* **Utilities:** * `Messages.c`: Logger utility for formatting internal system debug messages.
 
 ## 👤 Author
 
@@ -85,3 +70,7 @@ This project is open-source and available under the [MIT License](LICENSE).
 * **GitHub:** [@alvesit0](https://github.com/alvesit0)
 * **LinkedIn:** [Adrián Alves](https://www.linkedin.com/in/adri%C3%A1n-alves-morales-044016141/)
 * **Email:** adalvesmora@gmail.com
+* **Game Portfolio:** [alvesito.itch.io](https://alvesito.itch.io)
+
+## 📝 License
+This project is open-source and available under the [MIT License](LICENSE).
